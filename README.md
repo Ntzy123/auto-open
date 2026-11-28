@@ -7,11 +7,14 @@
 
 ## 1. 功能
 
-| 文件 | 用途 |
+| 路径 | 用途 |
 |---|---|
-| `auto_open.py` | **常驻服务**，一直运行，每来一次呼叫就自动执行一遍完整流程 |
-| `test.py` | **单次测试**，等到一次呼叫、执行一遍就退出，用于验证现场 |
-| `auto_open.log` | 运行日志（自动生成，超过 20MB 滚动为 `.log.1`） |
+| `src/auto_open/auto_open.py` | **常驻服务**，一直运行，每来一次呼叫就自动执行一遍完整流程 |
+| `src/auto_open/test.py` | **单次测试**，等到一次呼叫、执行一遍就退出，用于验证现场 |
+| `log/auto_open.log` | 运行日志（自动生成，超过 20MB 滚动为 `.log.1`） |
+
+其它目录：`deploy/` 是打进离线包的启动脚本，`run.bat` 负责打包，
+`build/`、`dist/`、`log/` 都是生成物（已在 `.gitignore` 里）。
 
 ---
 
@@ -68,25 +71,56 @@ pip install scapy          # 只需一次
 cd D:\Project\Python\auto-open
 
 # 常驻服务（正式用）
-python auto_open.py
+python src\auto_open\auto_open.py
 
 # 单次测试（等到一次呼叫，执行一遍就退出）
-python test.py
+python src\auto_open\test.py
 ```
 
 其它参数：
 
 ```powershell
-python auto_open.py --run-for 600      # 只跑 600 秒，便于测试
-python auto_open.py --listen-only      # 不做 ARP 欺骗（需把交换机配成镜像口）
-python auto_open.py --dry-run          # 只打印三条报文，不联网
+python src\auto_open\auto_open.py --run-for 600      # 只跑 600 秒，便于测试
+python src\auto_open\auto_open.py --listen-only      # 不做 ARP 欺骗（需把交换机配成镜像口）
+python src\auto_open\auto_open.py --dry-run          # 只打印三条报文，不联网
 
-python test.py --target 192.168.52.231 # 只处理指定门口机
-python test.py --timeout 1800          # 等呼叫的最长时间
-python test.py --dry-run
+python src\auto_open\test.py --target 192.168.52.231 # 只处理指定门口机
+python src\auto_open\test.py --timeout 1800          # 等呼叫的最长时间
+python src\auto_open\test.py --dry-run
 ```
 
 `--dry-run` 输出的报文长度应为 **接听 77 / 开门 72 / 挂断 76** 字节。
+日志写在项目根目录的 `log\auto_open.log`（不存在会自动创建）。
+
+### 4.1 离线部署（无网络的现场）
+
+在一台**能上网**的机器上双击 `run.bat`，产物是 `dist\auto-open-offline.zip`（约 15 MB）。
+它会自动下载 Python 嵌入式运行时、scapy wheel、Npcap 安装包，预装好后打包；
+下载缓存留在 `build\downloads\`，重复打包不会重新下载。
+
+zip 解压后目录结构：
+
+```
+auto-open-offline\
+├── README.md
+├── setup.bat            安装 Npcap + 环境校验
+├── start.bat            启动服务（自动提权）
+├── runtime\
+│   ├── python\          绿色版 Python 3.12，已装好 scapy
+│   └── npcap\           Npcap 静默安装包
+└── src\auto_open\       auto_open.py / test.py
+```
+
+目标机器上**不需要装 Python、不需要装 Npcap、不需要联网**：
+
+1. 解压到任意目录（建议非中文路径，如 `D:\auto-open\`）
+2. **右键以管理员身份运行 `setup.bat`** → 静默安装 Npcap，并校验 `conf.use_pcap` 为 `True`
+3. 双击 `start.bat` → 自动提权，然后启动服务
+
+`start.bat` 会带参数传给 `auto_open.py`，例如 `start.bat --run-for 600`。
+
+> Npcap 是第三方驱动，商业分发需按其 OEM 授权条款处理；`setup.bat` 里的静默参数为
+> `/S /winpcap_mode=yes /loopback_support=yes`。部分杀软会拦截驱动安装，需现场放行。
 
 ---
 

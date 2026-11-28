@@ -1,0 +1,17 @@
+# 打包临时目录（下载缓存 + 组装中的 stage）
+build/
+
+# 最终产物 zip
+dist/
+
+# 运行日志
+log/
+*.log
+
+# 虚拟环境
+venv/
+.venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
