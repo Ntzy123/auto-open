@@ -1,15 +1,15 @@
 @echo off
-chcp 65001 >nul 2>&1
+REM ±¾ÎÄ¼þ±ØÐë±£´æÎª GBK/ANSI ±àÂë¡£ÇÐÎð¼Ó chcp 65001£ºÔÚÅú´¦ÀíÄÚÇÐ´úÂëÒ³»áµ¼ÖÂ cmd ¶ÁÈ¡Æ«ÒÆ´íÎ»£¬ÍÌµôºóÐøÐÐÊ××Ö·û¡£
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
-title auto-open è‡ªåŠ¨å¼€é—¨æœåŠ¡
+title auto-open ×Ô¶¯¿ªÃÅ·þÎñ
 
-REM ================= ç®¡ç†å‘˜æ£€æµ‹ï¼ˆå«è‡ªåŠ¨ææƒï¼‰ =================
+REM ================= ¹ÜÀíÔ±¼ì²â£¨º¬×Ô¶¯ÌáÈ¨£© =================
 net session >nul 2>&1
 if errorlevel 1 (
     fltmc >nul 2>&1
     if errorlevel 1 (
-        echo éœ€è¦ç®¡ç†å‘˜æƒé™ï¼Œæ­£åœ¨ææƒ ...
+        echo ÐèÒª¹ÜÀíÔ±È¨ÏÞ£¬ÕýÔÚÌáÈ¨ ...
         if "%~1"=="" (
             powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -Verb RunAs -FilePath '%~f0' -WorkingDirectory '%~dp0'"
         ) else (
@@ -19,30 +19,30 @@ if errorlevel 1 (
     )
 )
 
-REM ================= çŽ¯å¢ƒè‡ªæ£€ =================
+REM ================= »·¾³×Ô¼ì =================
 if not exist "%~dp0runtime\python\python.exe" (
-    echo [é”™è¯¯] æœªæ‰¾åˆ° runtime\python\python.exeï¼Œè¯·å…ˆè¿è¡Œ setup.batï¼Œæˆ–ç¡®è®¤åŽ‹ç¼©åŒ…å·²å®Œæ•´è§£åŽ‹
+    echo [´íÎó] Î´ÕÒµ½ runtime\python\python.exe£¬ÇëÏÈÔËÐÐ setup.bat£¬»òÈ·ÈÏÑ¹Ëõ°üÒÑÍêÕû½âÑ¹
     pause
     exit /b 1
 )
 
 "%~dp0runtime\python\python.exe" -c "from scapy.all import conf;import sys;sys.exit(0 if conf.use_pcap else 3)" >nul 2>&1
 if errorlevel 1 (
-    echo [é”™è¯¯] æŠ“åŒ…åŽç«¯ä¸å¯ç”¨ï¼ˆNpcap æœªå®‰è£…æˆ–åˆšè£…å®Œæœªé‡å¯ï¼‰ï¼Œè¯·å…ˆè¿è¡Œ setup.bat
+    echo [´íÎó] ×¥°üºó¶Ë²»¿ÉÓÃ£¨Npcap Î´°²×°»ò¸Õ×°ÍêÎ´ÖØÆô£©£¬ÇëÏÈÔËÐÐ setup.bat
     echo.
     pause
     exit /b 1
 )
 
 echo ============================================================
-echo    auto-open è‡ªåŠ¨å¼€é—¨æœåŠ¡
-echo    æŒ‰ Ctrl+C åœæ­¢
+echo    auto-open ×Ô¶¯¿ªÃÅ·þÎñ
+echo    °´ Ctrl+C Í£Ö¹
 echo ============================================================
 echo.
 
 "%~dp0runtime\python\python.exe" "%~dp0src\auto_open\auto_open.py" %*
 
 echo.
-echo æœåŠ¡å·²é€€å‡ºï¼ŒæŒ‰ä»»æ„é”®å…³é—­çª—å£ ...
+echo ·þÎñÒÑÍË³ö£¬°´ÈÎÒâ¼ü¹Ø±Õ´°¿Ú ...
 pause >nul
 exit /b 0

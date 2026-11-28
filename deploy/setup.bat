@@ -1,47 +1,47 @@
 @echo off
-chcp 65001 >nul 2>&1
+REM ±¾ÎÄ¼þ±ØÐë±£´æÎª GBK/ANSI ±àÂë¡£ÇÐÎð¼Ó chcp 65001£ºÔÚÅú´¦ÀíÄÚÇÐ´úÂëÒ³»áµ¼ÖÂ cmd ¶ÁÈ¡Æ«ÒÆ´íÎ»£¬ÍÌµôºóÐøÐÐÊ××Ö·û¡£
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
-title auto-open ç¦»çº¿çŽ¯å¢ƒé…ç½®
+title auto-open ÀëÏß»·¾³ÅäÖÃ
 
-REM ================= ç®¡ç†å‘˜æ£€æµ‹ =================
+REM ================= ¹ÜÀíÔ±¼ì²â =================
 net session >nul 2>&1
 if errorlevel 1 (
     fltmc >nul 2>&1
     if errorlevel 1 (
-        echo éœ€è¦ç®¡ç†å‘˜æƒé™ï¼Œæ­£åœ¨ææƒ ...
+        echo ÐèÒª¹ÜÀíÔ±È¨ÏÞ£¬ÕýÔÚÌáÈ¨ ...
         powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -Verb RunAs -FilePath '%~f0' -WorkingDirectory '%~dp0'"
         exit /b
     )
 )
 
 echo ============================================================
-echo    auto-open ç¦»çº¿çŽ¯å¢ƒé…ç½®
+echo    auto-open ÀëÏß»·¾³ÅäÖÃ
 echo ============================================================
 echo.
 
-REM ================= 1. å†…ç½® Python =================
+REM ================= 1. ÄÚÖÃ Python =================
 if not exist "%~dp0runtime\python\python.exe" (
-    echo [é”™è¯¯] æœªæ‰¾åˆ° runtime\python\python.exeï¼Œè¯·ç¡®è®¤åŽ‹ç¼©åŒ…å·²å®Œæ•´è§£åŽ‹
+    echo [´íÎó] Î´ÕÒµ½ runtime\python\python.exe£¬ÇëÈ·ÈÏÑ¹Ëõ°üÒÑÍêÕû½âÑ¹
     goto :end
 )
 "%~dp0runtime\python\python.exe" -V > "%TEMP%\ao_pyver.txt" 2>&1
 set "PYV="
 if exist "%TEMP%\ao_pyver.txt" set /p PYV=<"%TEMP%\ao_pyver.txt"
 del /q "%TEMP%\ao_pyver.txt" >nul 2>&1
-echo [1/4] å†…ç½® Python å°±ç»ª  !PYV!
+echo [1/4] ÄÚÖÃ Python ¾ÍÐ÷  !PYV!
 
 REM ================= 2. scapy =================
 "%~dp0runtime\python\python.exe" -c "import scapy" >nul 2>&1
 if errorlevel 1 (
-    echo [é”™è¯¯] å†…ç½® Python æ— æ³•å¯¼å…¥ scapyï¼ŒåŽ‹ç¼©åŒ…å¯èƒ½å·²æŸåï¼Œè¯·é‡æ–°è§£åŽ‹
+    echo [´íÎó] ÄÚÖÃ Python ÎÞ·¨µ¼Èë scapy£¬Ñ¹Ëõ°ü¿ÉÄÜÒÑËð»µ£¬ÇëÖØÐÂ½âÑ¹
     goto :end
 )
 "%~dp0runtime\python\python.exe" -c "import scapy;print(scapy.__version__)" > "%TEMP%\ao_scapy.txt" 2>&1
 set "SCV="
 if exist "%TEMP%\ao_scapy.txt" set /p SCV=<"%TEMP%\ao_scapy.txt"
 del /q "%TEMP%\ao_scapy.txt" >nul 2>&1
-echo [2/4] scapy !SCV! å°±ç»ª
+echo [2/4] scapy !SCV! ¾ÍÐ÷
 
 REM ================= 3. Npcap =================
 set "HAS=0"
@@ -49,48 +49,48 @@ if exist "C:\Windows\System32\Npcap\wpcap.dll" set "HAS=1"
 if exist "C:\Windows\System32\wpcap.dll" set "HAS=1"
 
 if "!HAS!"=="1" (
-    echo [3/4] å·²å®‰è£… Npcapï¼Œè·³è¿‡å®‰è£…
+    echo [3/4] ÒÑ°²×° Npcap£¬Ìø¹ý°²×°
 ) else (
     if not exist "%~dp0runtime\npcap\*.exe" (
-        echo [é”™è¯¯] æœªæ‰¾åˆ° npcap å®‰è£…åŒ…ï¼Œè¯·ç¡®è®¤åŽ‹ç¼©åŒ…å®Œæ•´
+        echo [´íÎó] Î´ÕÒµ½ npcap °²×°°ü£¬ÇëÈ·ÈÏÑ¹Ëõ°üÍêÕû
         goto :end
     )
     set "EXE="
     for %%f in ("%~dp0runtime\npcap\*.exe") do set "EXE=%%~ff"
-    echo [3/4] æœªæ£€æµ‹åˆ° Npcapï¼Œéœ€è¦æ‰‹åŠ¨å®‰è£…
-    echo       å³å°†æ‰“å¼€ Npcap å®‰è£…ç¨‹åºï¼Œè¯·åœ¨å®‰è£…ç•Œé¢ä¸­å®Œæˆä»¥ä¸‹è®¾ç½®ï¼š
-    echo         - å‹¾é€‰ Install Npcap in WinPcap API-compatible Mode
-    echo         - å…¶ä½™é€‰é¡¹ä¿æŒé»˜è®¤å³å¯
-    echo       å®‰è£…å®ŒæˆåŽå›žåˆ°æœ¬çª—å£ç»§ç»­ ...
+    echo [3/4] Î´¼ì²âµ½ Npcap£¬ÐèÒªÊÖ¶¯°²×°
+    echo       ¼´½«´ò¿ª Npcap °²×°³ÌÐò£¬ÇëÔÚ°²×°½çÃæÖÐÍê³ÉÒÔÏÂÉèÖÃ£º
+    echo         - ¹´Ñ¡ Install Npcap in WinPcap API-compatible Mode
+    echo         - ÆäÓàÑ¡Ïî±£³ÖÄ¬ÈÏ¼´¿É
+    echo       °²×°Íê³Éºó»Øµ½±¾´°¿Ú¼ÌÐø ...
     echo.
     pause
     start /wait "" "!EXE!"
-    echo       å®‰è£…ç¨‹åºå·²é€€å‡ºï¼Œæ­£åœ¨é‡æ–°æ£€æµ‹ ...
+    echo       °²×°³ÌÐòÒÑÍË³ö£¬ÕýÔÚÖØÐÂ¼ì²â ...
     if not exist "C:\Windows\System32\Npcap\wpcap.dll" (
         if not exist "C:\Windows\System32\wpcap.dll" (
-            echo [è­¦å‘Š] ä»æœªæ£€æµ‹åˆ° wpcap.dllï¼Œè¯·é‡æ–°è¿è¡Œå®‰è£…ç¨‹åºå¹¶å®Œæˆå®‰è£…
+            echo [¾¯¸æ] ÈÔÎ´¼ì²âµ½ wpcap.dll£¬ÇëÖØÐÂÔËÐÐ°²×°³ÌÐò²¢Íê³É°²×°
         )
     )
 )
 
-REM ================= 4. æ ¡éªŒæŠ“åŒ…åŽç«¯ =================
+REM ================= 4. Ð£Ñé×¥°üºó¶Ë =================
 set "USEPCAP="
 "%~dp0runtime\python\python.exe" -c "from scapy.all import conf;print(conf.use_pcap)" > "%TEMP%\ao_pcap.txt" 2>nul
 if exist "%TEMP%\ao_pcap.txt" set /p USEPCAP=<"%TEMP%\ao_pcap.txt"
 del /q "%TEMP%\ao_pcap.txt" >nul 2>&1
 
 if /i "!USEPCAP!"=="True" (
-    echo [4/4] æŠ“åŒ…åŽç«¯å¯ç”¨ï¼ˆNpcap / libpcapï¼‰
+    echo [4/4] ×¥°üºó¶Ë¿ÉÓÃ£¨Npcap / libpcap£©
     echo.
-    echo çŽ¯å¢ƒé…ç½®å®Œæˆï¼ŒåŒå‡» start.bat å³å¯è¿è¡ŒæœåŠ¡
+    echo »·¾³ÅäÖÃÍê³É£¬Ë«»÷ start.bat ¼´¿ÉÔËÐÐ·þÎñ
 ) else (
-    echo [4/4] æŠ“åŒ…åŽç«¯ä¸å¯ç”¨ï¼ˆè¿”å›žå€¼: !USEPCAP!ï¼‰
+    echo [4/4] ×¥°üºó¶Ë²»¿ÉÓÃ£¨·µ»ØÖµ: !USEPCAP!£©
     echo.
-    echo [è­¦å‘Š] è¯·ç¡®è®¤ Npcap å·²å®‰è£…ï¼›è‹¥åˆšè£…å®Œï¼Œé‡å¯ç”µè„‘åŽå†è¯•
+    echo [¾¯¸æ] ÇëÈ·ÈÏ Npcap ÒÑ°²×°£»Èô¸Õ×°Íê£¬ÖØÆôµçÄÔºóÔÙÊÔ
 )
 
 :end
 echo.
-echo æŒ‰ä»»æ„é”®å…³é—­çª—å£ ...
+echo °´ÈÎÒâ¼ü¹Ø±Õ´°¿Ú ...
 pause >nul
 exit /b 0
